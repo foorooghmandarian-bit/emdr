@@ -522,6 +522,9 @@
     requestAnimationFrame(frame);
   }
 
+  // اگه لینک توی همین تب عوض بشه، صفحه با جلسه‌ی جدید از نو بارگذاری میشه.
+  window.addEventListener('hashchange', function () { location.reload(); });
+
   // ---------- شروع ----------
   renderLink();
   renderLog();

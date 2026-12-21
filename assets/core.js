@@ -15,9 +15,8 @@
     supabaseUrl: 'https://chocsglmwlflwtumrcdd.supabase.co',
     // کلید عمومی (publishable) که برای استفاده در مرورگر ساخته شده است.
     supabaseKey: 'sb_publishable_aFM7fZ61t4Leg69OePSYeQ_twpspeRQ',
-    // دو بروکر اول روی پورت ۴۴۳ هستند که در شبکه‌های محدود هم معمولاً باز است.
+    // shiftr روی پورت ۴۴۳ است که در شبکه‌های محدود هم معمولاً باز است.
     brokers: [
-      { name: 'eclipse', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' },
       { name: 'shiftr', url: 'wss://public.cloud.shiftr.io:443', username: 'public', password: 'public' },
       { name: 'emqx', url: 'wss://broker.emqx.io:8084/mqtt' },
       { name: 'hivemq', url: 'wss://broker.hivemq.com:8884/mqtt' },
@@ -166,7 +165,7 @@
         clientId: 'fremdr_' + randomId(10),
         clean: true,
         keepalive: 30,
-        reconnectPeriod: 5000,
+        reconnectPeriod: 8000,
         connectTimeout: 10000,
         protocolVersion: 4
       };

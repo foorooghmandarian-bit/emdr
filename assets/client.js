@@ -314,6 +314,9 @@
     requestAnimationFrame(frame);
   }
 
+  // اگه مراجع لینک جدیدی رو توی همین تب باز کنه، صفحه با جلسه‌ی جدید از نو بارگذاری میشه.
+  window.addEventListener('hashchange', function () { location.reload(); });
+
   setStatus('reconnecting', true);
   bus.connect({ only: hash.only, nolocal: hash.nolocal });
   requestAnimationFrame(frame);
