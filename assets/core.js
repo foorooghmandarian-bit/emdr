@@ -15,7 +15,10 @@
     supabaseUrl: 'https://chocsglmwlflwtumrcdd.supabase.co',
     // کلید عمومی (publishable) که برای استفاده در مرورگر ساخته شده است.
     supabaseKey: 'sb_publishable_aFM7fZ61t4Leg69OePSYeQ_twpspeRQ',
+    // دو بروکر اول روی پورت ۴۴۳ هستند که در شبکه‌های محدود هم معمولاً باز است.
     brokers: [
+      { name: 'eclipse', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' },
+      { name: 'shiftr', url: 'wss://public.cloud.shiftr.io:443', username: 'public', password: 'public' },
       { name: 'emqx', url: 'wss://broker.emqx.io:8084/mqtt' },
       { name: 'hivemq', url: 'wss://broker.hivemq.com:8884/mqtt' },
       { name: 'mosquitto', url: 'wss://test.mosquitto.org:8081' }
@@ -159,14 +162,16 @@
     this.ok = false;
     this.base = CONFIG.topicRoot + bus.sid + '/';
     try {
-      var c = g.mqtt.connect(broker.url, {
+      var opts = {
         clientId: 'fremdr_' + randomId(10),
         clean: true,
         keepalive: 30,
         reconnectPeriod: 5000,
         connectTimeout: 10000,
         protocolVersion: 4
-      });
+      };
+      if (broker.username) { opts.username = broker.username; opts.password = broker.password; }
+      var c = g.mqtt.connect(broker.url, opts);
       c.on('connect', function () {
         self.ok = true;
         c.subscribe(self.base + '+', { qos: 0 });

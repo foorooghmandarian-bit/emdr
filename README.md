@@ -32,11 +32,11 @@
 ## فنی
 
 - سایت ایستا روی GitHub Pages؛ بدون سرور اختصاصی.
-- همگام‌سازی هم‌زمان از چند مسیر: Supabase Realtime (کانال broadcast پروژه‌ی binesh، بدون ذخیره در دیتابیس)، سه بروکر عمومی MQTT (EMQX، HiveMQ، Mosquitto) و BroadcastChannel. اگه یه مسیر قطع بشه، بقیه کار رو ادامه می‌دن.
+- همگام‌سازی هم‌زمان از چند مسیر: Supabase Realtime (کانال broadcast پروژه‌ی binesh، بدون ذخیره در دیتابیس)، پنج بروکر عمومی MQTT (Eclipse و shiftr روی پورت ۴۴۳، به‌علاوه‌ی EMQX، HiveMQ و Mosquitto) و BroadcastChannel. اگه یه مسیر قطع بشه، بقیه کار رو ادامه می‌دن.
 - نقطه روی دستگاه خود مراجع کشیده میشه، نه از راه اشتراک صفحه، تا حرکت روان بمونه.
 - اگه ضربان درمانگر بیشتر از ۱۰ ثانیه نرسه، حرکت روی صفحه‌ی مراجع خودش متوقف میشه.
 - هیچ اطلاعاتی از مراجع ذخیره نمیشه. گزارش ست‌ها، SUD و چک‌لیست فقط توی sessionStorage مرورگر درمانگر می‌مونن.
 
-برای آزمایش یک مسیر خاص: `#s=…&nolocal=1&only=supabase` (یا `emqx`، `hivemq`، `mosquitto`).
+برای آزمایش یک مسیر خاص: `#s=…&nolocal=1&only=supabase` (یا `eclipse`، `shiftr`، `emqx`، `hivemq`، `mosquitto`).
 
 فونت: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (OFL). کتابخانه‌ها: mqtt.js، supabase-js.
