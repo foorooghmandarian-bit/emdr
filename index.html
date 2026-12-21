@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EDF1EF">
+<title>BLS آنلاین برای EMDR · پنل درمانگر</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F1B26'/%3E%3Ccircle cx='20' cy='32' r='5' fill='%23F4EBD0' opacity='.35'/%3E%3Ccircle cx='44' cy='32' r='9' fill='%23F4EBD0'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/Vazirmatn-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/panel.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>BLS آنلاین</h1>
+    <p class="sub">تحریک دوجانبه برای جلسه‌های EMDR تصویری</p>
+  </div>
+  <div class="pills">
+    <span class="pill bad" id="netPill">در حال اتصال…</span>
+    <span class="pill idle" id="clientPill">مراجع هنوز وصل نشده</span>
+  </div>
+</header>
+
+<div class="alert" id="stopAlert" role="alert" hidden>
+  <p><strong>مراجع علامت توقف داد</strong> و ست متوقف شد. <span class="muted-light">ساعت <span id="stopAlertTime"></span></span></p>
+  <button type="button" id="dismissAlert">دیدم</button>
+</div>
+
+<main class="layout">
+
+  <section class="stage" aria-label="کنترل ست">
+    <div class="rail" id="rail">
+      <canvas id="preview" aria-label="پیش‌نمایش چیزی که مراجع می‌بیند"></canvas>
+      <span class="rail-cap">پیش‌نمایش صفحه‌ی مراجع</span>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="progBar"></span></div>
+
+    <div class="run">
+      <button type="button" class="go" id="goBtn" aria-pressed="false">شروع ست</button>
+      <dl class="counters">
+        <div><dt>ست</dt><dd id="setNo">۰</dd></div>
+        <div><dt>رفت‌وبرگشت</dt><dd><span id="cycleNow">۰</span><small id="cycleOf"> از ۲۴</small></dd></div>
+        <div><dt>زمان</dt><dd id="timer">۰:۰۰</dd></div>
+      </dl>
+    </div>
+    <p class="hint">با کلید Space ست رو شروع یا متوقف کن؛ فلش بالا و پایین سرعت رو عوض می‌کنه.</p>
+
+    <div class="controls">
+      <div class="row">
+        <label for="speed" class="lbl">سرعت</label>
+        <div class="ctl">
+          <input type="range" id="speed" min="0.4" max="1.6" step="0.05" value="1">
+          <output id="speedOut" for="speed">۱ رفت‌وبرگشت در ثانیه</output>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="presetLbl">پیش‌تنظیم</span>
+        <div class="seg" id="presetSeg" role="group" aria-labelledby="presetLbl">
+          <button type="button" data-v="process">پردازش خاطره<small>۱٫۲ هرتز، ۲۴ بار</small></button>
+          <button type="button" data-v="standard">استاندارد<small>۱ هرتز، ۲۴ بار</small></button>
+          <button type="button" data-v="resource">منابع و مکان امن<small>۰٫۶ هرتز، ۶ بار</small></button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="cycleLbl">طول ست</span>
+        <div class="seg" id="cycleSeg" role="group" aria-labelledby="cycleLbl">
+          <button type="button" data-v="6">۶</button>
+          <button type="button" data-v="12">۱۲</button>
+          <button type="button" data-v="24">۲۴</button>
+          <button type="button" data-v="36">۳۶</button>
+          <button type="button" data-v="0">تا وقتی خودم متوقف کنم</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="modeLbl">حالت</span>
+        <div class="seg" id="modeSeg" role="group" aria-labelledby="modeLbl">
+          <button type="button" data-v="eye">حرکت چشم</button>
+          <button type="button" data-v="eyesound">چشم و صدا</button>
+          <button type="button" data-v="sound">فقط صدا</button>
+          <button type="button" data-v="tap">تپ پروانه‌ای</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="dirLbl">جهت</span>
+        <div class="seg icons" id="dirSeg" role="group" aria-labelledby="dirLbl">
+          <button type="button" data-v="h" aria-label="افقی" title="افقی"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M5 10H23"/><circle cx="5" cy="10" r="2.6"/><circle cx="23" cy="10" r="2.6"/></svg></button>
+          <button type="button" data-v="v" aria-label="عمودی" title="عمودی"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M14 3V17"/><circle cx="14" cy="3" r="2.6"/><circle cx="14" cy="17" r="2.6"/></svg></button>
+          <button type="button" data-v="d1" aria-label="مورب، پایین چپ تا بالا راست" title="مورب ↗"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M6 16L22 4"/><circle cx="6" cy="16" r="2.6"/><circle cx="22" cy="4" r="2.6"/></svg></button>
+          <button type="button" data-v="d2" aria-label="مورب، بالا چپ تا پایین راست" title="مورب ↘"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M6 4L22 16"/><circle cx="6" cy="4" r="2.6"/><circle cx="22" cy="16" r="2.6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="sizeLbl">اندازه‌ی نقطه</span>
+        <div class="seg" id="sizeSeg" role="group" aria-labelledby="sizeLbl">
+          <button type="button" data-v="s">کوچک</button>
+          <button type="button" data-v="m">متوسط</button>
+          <button type="button" data-v="l">بزرگ</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="colorLbl">رنگ نقطه</span>
+        <div class="seg swatches" id="colorSeg" role="group" aria-labelledby="colorLbl"></div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="bgLbl">پس‌زمینه</span>
+        <div class="seg swatches" id="bgSeg" role="group" aria-labelledby="bgLbl"></div>
+      </div>
+
+      <div class="row" id="volRow">
+        <label for="vol" class="lbl">بلندی صدا</label>
+        <div class="ctl">
+          <input type="range" id="vol" min="0" max="1" step="0.05" value="0.6">
+          <output id="volOut" for="vol">۶۰٪</output>
+          <button type="button" class="btn ghost small" id="testAudio">تست هدفون: چپ، بعد راست</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="side link" id="linkSec">
+    <h2>لینک مراجع</h2>
+    <p class="muted">این لینک رو توی چت جلسه یا واتساپ برای مراجع بفرست. روی لپ‌تاپ یا تبلت بهتر از گوشی کار می‌کنه.</p>
+    <div class="linkbox">
+      <input id="clientLink" readonly dir="ltr" aria-label="لینک مراجع">
+      <button type="button" class="btn" id="copyBtn">کپی</button>
+      <button type="button" class="btn ghost" id="shareBtn" hidden>ارسال</button>
+    </div>
+    <div class="row compact">
+      <span class="lbl" id="langLbl">زبان صفحه‌ی مراجع</span>
+      <div class="seg" id="langSeg" role="group" aria-labelledby="langLbl">
+        <button type="button" data-v="fa">فارسی</button>
+        <button type="button" data-v="en" lang="en">English</button>
+        <button type="button" data-v="de" lang="de">Deutsch</button>
+      </div>
+    </div>
+    <dl class="client-info" id="clientInfo" hidden>
+      <div><dt>تمام‌صفحه</dt><dd id="ciFs">—</dd></div>
+      <div><dt>صدا</dt><dd id="ciAu">—</dd></div>
+      <div><dt>تأخیر رفت‌وبرگشت</dt><dd id="ciRtt">—</dd></div>
+      <div><dt>اندازه‌ی صفحه</dt><dd id="ciScr">—</dd></div>
+      <div><dt>صفحه جلوی چشم مراجع</dt><dd id="ciVis">—</dd></div>
+    </dl>
+    <p class="actions">
+      <a id="openClient" href="#" target="_blank" rel="noopener">باز کردن صفحه‌ی مراجع برای امتحان</a>
+      <button type="button" class="btn ghost small" id="newSession">جلسه‌ی جدید</button>
+    </p>
+  </section>
+
+  <section class="side log" id="logSec">
+    <h2>گزارش ست‌ها</h2>
+    <p class="muted" id="logEmpty">بعد از هر ست، مدت و تعداد رفت‌وبرگشت این‌جا ثبت میشه. SUD و یادداشت رو خودت اضافه کن.</p>
+    <div class="table-wrap">
+      <table id="logTable" hidden>
+        <thead><tr><th>ست</th><th>مدت</th><th>رفت‌وبرگشت</th><th>حالت</th><th>سرعت</th><th>SUD</th><th>یادداشت</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+    <p class="actions">
+      <button type="button" class="btn ghost small" id="copyLog">کپی گزارش</button>
+      <button type="button" class="btn ghost small" id="clearLog">پاک کردن گزارش</button>
+    </p>
+  </section>
+
+  <section class="side check" id="checkSec">
+    <h2>چک‌لیست ایمنی</h2>
+    <details open>
+      <summary>قبل از شروع <span class="count" id="preCount"></span></summary>
+      <div class="checks" id="preList">
+        <label><input type="checkbox" name="loc"> جای فعلی مراجع و شماره‌ی اورژانس همون منطقه رو دارم.</label>
+        <label><input type="checkbox" name="contact"> شماره‌ی یه آدم مورد اعتماد مراجع رو برای موقعیت اضطراری دارم.</label>
+        <label><input type="checkbox" name="private"> مراجع توی یه فضای خصوصی و بدون مزاحمه.</label>
+        <label><input type="checkbox" name="stopsig"> علامت توقف (دکمه یا بالا بردن دست) رو با هم تمرین کردیم.</label>
+        <label><input type="checkbox" name="resources"> منابع و مکان امن نصب شده‌ن.</label>
+        <label><input type="checkbox" name="dissoc"> برای abreaction و دیسوسیشن برنامه دارم و توی رضایت‌نامه اومده.</label>
+        <label><input type="checkbox" name="backup"> اگه اتصال قطع شد، می‌دونیم از چه راهی دوباره تماس بگیریم.</label>
+        <label><input type="checkbox" name="phones"> اگه صدا لازمه، هدفون وصله و تست چپ و راست انجام شد.</label>
+      </div>
+    </details>
+    <details>
+      <summary>پایان جلسه <span class="count" id="postCount"></span></summary>
+      <div class="checks" id="postList">
+        <label><input type="checkbox" name="closure"> ست‌های ناتموم رو با تکنیک بستن جلسه (ظرف، مکان امن) جمع کردم.</label>
+        <label><input type="checkbox" name="ground"> مراجع رو به این‌جا و اکنون برگردوندم (گراندینگ).</label>
+        <label><input type="checkbox" name="buffer"> چند دقیقه فاصله گذاشتیم قبل از اینکه مراجع برگرده سر کارهای روزمره.</label>
+        <label><input type="checkbox" name="journal"> یادآوری کردم تجربه‌های بین جلسه‌ها رو یادداشت کنه.</label>
+      </div>
+    </details>
+  </section>
+
+  <section class="side research" id="researchSec">
+    <details>
+      <summary><h2>این تنظیمات از کجا اومدن؟</h2></summary>
+      <ul class="notes">
+        <li><b>حرکت چشم، پیش‌فرض.</b> فراتحلیل Lee و Cuijpers (۲۰۱۳) نشون داد حرکت چشم یه اثر افزوده‌ی متوسط و معنادار به EMDR اضافه می‌کنه (<span dir="ltr">d = 0.41</span> در مطالعات درمانی).</li>
+        <li><b>صدا، جایگزین.</b> بوق‌های دوطرفه کمتر از حرکت چشم حافظه‌ی کاری رو درگیر می‌کنن و وضوح خاطره رو کمتر پایین میارن (van den Hout و همکاران، ۲۰۱۱). توی نمونه‌ی بالینی هم صدا از حرکت چشم ضعیف‌تر، ولی از یادآوری تنها قوی‌تر بود (de Jongh و همکاران، ۲۰۱۳). «فقط صدا» برای وقتیه که مراجع نمی‌تونه یا نمی‌خواد چشم‌هاش باز باشه.</li>
+        <li><b>سرعت.</b> مطالعات آزمایشگاهی معمولاً یک رفت‌وبرگشت در ثانیه به کار می‌برن. در مطالعه‌ی van Veen و همکاران (۲۰۱۵) حرکت سریع (۱٫۲ هرتز) از آهسته (۰٫۸ هرتز) مؤثرتر بود؛ پیش‌تنظیم «پردازش خاطره» روی ۱٫۲ است.</li>
+        <li><b>بدون کالیبراسیون شخصی.</b> van Schie و همکاران (۲۰۱۶) شواهدی پیدا نکردن که تنظیم سرعت بر اساس ظرفیت حافظه‌ی کاری هر نفر کمک کنه. سرعت رو با توجه به راحتی مراجع خودت عوض می‌کنی.</li>
+        <li><b>جهت.</b> حرکت افقی و عمودی اثر یکسانی داشتن (Gunter و Bodner، ۲۰۰۸). جهت‌های عمودی و مورب برای مراجعیه که دنبال کردن افقی براش سخته.</li>
+        <li><b>طول ست.</b> ست ۲۴ رفت‌وبرگشتی قرارداد رایج پروتکل EMDR است. برای نصب منابع و مکان امن، ست‌های کوتاه و آهسته به کار میره.</li>
+        <li><b>کنترل با درمانگر.</b> راهنمای EMDRIA برای EMDR مجازی توصیه می‌کنه تحریک دوجانبه رو درمانگر در ست‌های جدا اجرا کنه. برای همین مراجع فقط دکمه‌ی توقف داره.</li>
+        <li><b>ایمنی.</b> همین راهنما می‌گه از قبل برای abreaction، دیسوسیشن و موقعیت اضطراری برنامه داشته باش و خدمات اورژانس منطقه‌ی مراجع رو بشناس. چک‌لیست بالا از همین‌جا میاد.</li>
+        <li><b>آنلاین در برابر حضوری.</b> در ارزیابی Strelchuk و همکاران (۲۰۲۳) تفاوتی در تکمیل درمان، ریزش و عوارض جانبی دیده نشد، ولی مراجع‌ها از کمبود حریم خصوصی و نبودن فاصله بین جلسه و زندگی روزمره گله داشتن. تا امروز کارآزمایی تصادفی‌شده‌ای برای EMDR آنلاین منتشر نشده و شواهد هنوز مقدماتیه.</li>
+        <li><b>چرا اشتراک صفحه نه؟</b> نقطه روی دستگاه خود مراجع کشیده میشه، نه از راه اشتراک صفحه‌ی تماس تصویری. این‌طوری حرکت روان می‌مونه و فشرده‌سازی ویدیو نقطه رو پرش‌دار نمی‌کنه.</li>
+      </ul>
+      <ol class="refs" dir="ltr" lang="en">
+        <li>Lee, C. W., &amp; Cuijpers, P. (2013). A meta-analysis of the contribution of eye movements in processing emotional memories. <i>J Behav Ther Exp Psychiatry, 44</i>(2), 231–239. <a href="https://doi.org/10.1016/j.jbtep.2012.11.001" target="_blank" rel="noopener">doi</a></li>
+        <li>van den Hout, M. A., et al. (2011). EMDR: Eye movements superior to beeps in taxing working memory and reducing vividness of recollections. <i>Behaviour Research and Therapy</i>.</li>
+        <li>de Jongh, A., et al. (2013). The impact of eye movements and tones on disturbing memories involving PTSD and other mental disorders. <i>J Behav Ther Exp Psychiatry</i>. <a href="https://pubmed.ncbi.nlm.nih.gov/23892070/" target="_blank" rel="noopener">PubMed</a></li>
+        <li>van Veen, S. C., et al. (2015). Speed matters: Relationship between speed of eye movements and modification of aversive autobiographical memories. <i>Frontiers in Psychiatry, 6</i>, 45. <a href="https://doi.org/10.3389/fpsyt.2015.00045" target="_blank" rel="noopener">doi</a></li>
+        <li>van Schie, K., et al. (2016). Blurring emotional memories using eye movements: Individual differences and speed of eye movements. <i>European Journal of Psychotraumatology</i>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4933794/" target="_blank" rel="noopener">PMC</a></li>
+        <li>Gunter, R. W., &amp; Bodner, G. E. (2008). How eye movements affect unpleasant memories: Support for a working-memory account. <i>Behaviour Research and Therapy</i>.</li>
+        <li>Rollins, S., &amp; Hughes, T. (2020). <i>Guidelines for Virtual EMDR Therapy.</i> EMDR International Association. <a href="https://www.emdria.org/resource/virtualemdrguidelinesreport/" target="_blank" rel="noopener">EMDRIA</a></li>
+        <li>Strelchuk, D., et al. (2023). Provision of online EMDR for people with PTSD: A multi-method service evaluation. <i>European Journal of Psychotraumatology, 14</i>(2). <a href="https://doi.org/10.1080/20008066.2023.2281182" target="_blank" rel="noopener">doi</a></li>
+        <li>Online EMDR for PTSD after multiple traumas: single-case experimental study (2026). <i>European Journal of Psychotraumatology</i>. <a href="https://doi.org/10.1080/20008066.2026.2702141" target="_blank" rel="noopener">doi</a></li>
+      </ol>
+    </details>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>این سایت هیچ اطلاعاتی از مراجع نگه نمی‌داره. فقط فرمان شروع و توقف و تنظیمات بین دو صفحه رد و بدل میشه. گزارش ست‌ها و چک‌لیست فقط توی همین مرورگر می‌مونن و با بستن تب پاک میشن.</p>
+  <p>این ابزار برای درمانگرهای آموزش‌دیده‌ی EMDR ساخته شده و جای آموزش و سوپرویژن رو نمی‌گیره.</p>
+</footer>
+
+<script src="assets/mqtt.min.js"></script>
+<script src="assets/supabase.min.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/panel.js"></script>
+</body>
+</html>
